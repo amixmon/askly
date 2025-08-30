@@ -5,12 +5,16 @@
 
 import mysql from 'mysql2/promise';
 
+// Import shared configuration
+const appConfig = require('../../config.js');
+
+// Using the same database configuration as the bot
 const config = {
-  host: process.env.DB_HOST || 'localhost',
-  port: parseInt(process.env.DB_PORT || '3306'),
-  user: process.env.DB_USER || 'root',
-  password: process.env.DB_PASSWORD || '',
-  database: process.env.DB_NAME || 'askly',
+  host: appConfig.database.host,
+  port: appConfig.database.port,
+  user: appConfig.database.user,
+  password: appConfig.database.password,
+  database: appConfig.database.name,
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0,

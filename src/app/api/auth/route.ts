@@ -8,6 +8,9 @@ import crypto from 'crypto';
 import { getOne, executeQuery } from '@/lib/database';
 import type { User, TelegramWebAppInitData } from '@/types';
 
+// Import shared configuration
+const appConfig = require('../../../../config.js');
+
 /**
  * Validate Telegram Mini App init data
  */
@@ -149,10 +152,10 @@ export async function POST(request: NextRequest) {
     }
     
     if (!isDevelopment) {
-      const botToken = process.env.BOT_TOKEN;
-      if (!botToken) {
+      const botToken = appConfig.botToken;
+      if (!botToken || botToken === 'your_bot_token_here') {
         return NextResponse.json(
-          { success: false, error: 'Bot token not configured' },
+          { success: false, error: 'Bot token not configured. Please update config.js with your actual bot token.' },
           { status: 500 }
         );
       }

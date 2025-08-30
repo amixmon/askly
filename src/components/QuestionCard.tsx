@@ -1,9 +1,11 @@
 /**
  * Question Card Component
- * Displays a question with answers and interaction buttons
+ * Playful question display inspired by Duolingo/Brilliant
  */
 
 import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { MessageCircle, Heart, Share2, Clock, User } from 'lucide-react';
 import { useAnswers, useCreateAnswer } from '@/hooks/useQuestions';
 import { useAuth } from '@/contexts/AuthContext';
 import type { Question } from '@/types';
@@ -64,93 +66,228 @@ export function QuestionCard({ question, showAnswers = true, onAnswerClick }: Qu
     return date.toLocaleDateString();
   };
 
+  const categoryColors = {
+    general: 'from-gray-400 to-gray-600',
+    tech: 'from-blue-500 to-indigo-600',
+    science: 'from-green-500 to-teal-600',
+    education: 'from-purple-500 to-indigo-600',
+    business: 'from-orange-500 to-red-600',
+    health: 'from-pink-500 to-rose-600',
+    lifestyle: 'from-yellow-500 to-orange-600',
+    finance: 'from-emerald-500 to-green-600',
+  };
+
+  const getCategoryColor = (category: string) => {
+    return categoryColors[category as keyof typeof categoryColors] || categoryColors.general;
+  };
+
   return (
-    <div className="bg-white rounded-lg shadow-md p-6 mb-4">
+    <motion.div 
+      className="card bg-white p-6 mb-6 relative overflow-hidden"
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3 }}
+      whileHover={{ y: -2 }}
+    >
+      {/* Decorative corner element */}
+      <div className="absolute top-0 right-0 w-16 h-16 bg-gradient-to-br from-green-400/20 to-blue-500/20 rounded-bl-3xl"></div>
+      
       {/* Question Header */}
-      <div className="flex items-start justify-between mb-4">
-        <div className="flex items-center space-x-3">
-          <div className="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-white font-semibold">
+      <div className="flex items-start justify-between mb-6 relative z-10">
+        <div className="flex items-center space-x-4">
+          <motion.div 
+            className={`w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center text-white font-black text-lg shadow-lg border-2 border-white`}
+            whileHover={{ rotate: 5, scale: 1.1 }}
+            transition={{ type: "spring", stiffness: 300 }}
+          >
             {displayName.charAt(0).toUpperCase()}
-          </div>
+          </motion.div>
           <div>
-            <p className="font-semibold text-gray-900">{displayName}</p>
-            <p className="text-sm text-gray-500">{formatDate(question.created_at.toString())}</p>
+            <div className="flex items-center space-x-2">
+              <p className="font-bold text-gray-900 text-lg">{displayName}</p>
+              {!question.isAnonymous && (
+                <div className="w-4 h-4 bg-green-500 rounded-full flex items-center justify-center">
+                  <span className="text-white text-xs">✓</span>
+                </div>
+              )}
+            </div>
+            <div className="flex items-center space-x-2 text-sm text-gray-500">
+              <Clock className="w-4 h-4" />
+              <span className="font-medium">{formatDate(question.created_at.toString())}</span>
+            </div>
           </div>
         </div>
         {question.category && (
-          <span className="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded-full">
+          <motion.span 
+            className={`bg-gradient-to-r ${getCategoryColor(question.category)} text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-md`}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+          >
             #{question.category}
-          </span>
+          </motion.span>
         )}
       </div>
 
       {/* Question Text */}
-      <div className="mb-4">
-        <p className="text-gray-800 leading-relaxed">{question.text}</p>
+      <div className="mb-6 relative z-10">
+        <motion.p 
+          className="text-gray-800 leading-relaxed text-lg font-medium"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.1 }}
+        >
+          {question.text}
+        </motion.p>
       </div>
 
       {/* Media if present */}
       {question.media_type && (
-        <div className="mb-4 p-3 bg-gray-50 rounded-lg">
-          <p className="text-sm text-gray-600">📎 Media attachment ({question.media_type})</p>
-        </div>
+        <motion.div 
+          className="mb-6 p-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-2xl border-2 border-blue-200"
+          initial={{ scale: 0.9, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ delay: 0.2 }}
+        >
+          <div className="flex items-center space-x-2">
+            <span className="text-2xl">📎</span>
+            <p className="text-sm font-semibold text-blue-700">Media attachment ({question.media_type})</p>
+          </div>
+        </motion.div>
       )}
+
+      {/* Interactive Action Bar */}
+      <div className="flex items-center justify-between mb-6 pt-4 border-t border-gray-100 relative z-10">
+        <div className="flex items-center space-x-4">
+          <motion.button
+            className="flex items-center space-x-2 px-4 py-2 bg-gradient-to-r from-red-400 to-pink-500 text-white rounded-full font-bold shadow-md"
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+          >
+            <Heart className="w-4 h-4" />
+            <span className="text-sm">Like</span>
+          </motion.button>
+          
+          <motion.button
+            className="flex items-center space-x-2 px-4 py-2 bg-gradient-to-r from-blue-400 to-cyan-500 text-white rounded-full font-bold shadow-md"
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+          >
+            <Share2 className="w-4 h-4" />
+            <span className="text-sm">Share</span>
+          </motion.button>
+        </div>
+
+        <motion.button
+          onClick={() => {
+            if (onAnswerClick) {
+              onAnswerClick();
+            } else {
+              setShowAnswerForm(!showAnswerForm);
+            }
+          }}
+          className="btn-primary px-6 py-3 flex items-center space-x-2 font-black text-sm"
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+        >
+          <MessageCircle className="w-4 h-4" />
+          <span>Answer</span>
+        </motion.button>
+      </div>
 
       {/* Answers Section */}
       {showAnswers && (
-        <div className="border-t pt-4">
-          <div className="flex items-center justify-between mb-3">
-            <h4 className="font-semibold text-gray-900">
-              💬 Answers ({answers.length})
+        <motion.div 
+          className="relative z-10"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.3 }}
+        >
+          <div className="flex items-center space-x-2 mb-4">
+            <div className="w-6 h-6 bg-gradient-to-r from-green-400 to-blue-500 rounded-full flex items-center justify-center">
+              <MessageCircle className="w-3 h-3 text-white" />
+            </div>
+            <h4 className="font-black text-gray-900 text-lg">
+              Answers ({answers.length})
             </h4>
-            <button
-              onClick={() => {
-                if (onAnswerClick) {
-                  onAnswerClick();
-                } else {
-                  setShowAnswerForm(!showAnswerForm);
-                }
-              }}
-              className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
-            >
-              💬 Answer
-            </button>
+            {answers.length > 0 && (
+              <div className="bg-gradient-to-r from-green-400 to-blue-500 text-white text-xs font-bold px-2 py-1 rounded-full">
+                +{answers.length * 10} pts earned
+              </div>
+            )}
           </div>
 
-          {/* Answer Form */}
-          {showAnswerForm && user && (
-            <form onSubmit={handleSubmitAnswer} className="mb-4 p-4 bg-gray-50 rounded-lg">
-              <textarea
-                value={answerText}
-                onChange={(e) => setAnswerText(e.target.value)}
-                placeholder="Write your answer..."
-                className="w-full p-3 border border-gray-300 rounded-lg resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                rows={3}
-                maxLength={2000}
-              />
-              <div className="flex items-center justify-between mt-3">
-                <span className="text-sm text-gray-500">
-                  {answerText.length}/2000 characters
-                </span>
-                <div className="space-x-2">
-                  <button
-                    type="button"
-                    onClick={() => setShowAnswerForm(false)}
-                    className="px-4 py-2 text-gray-600 hover:text-gray-800 transition-colors"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={!answerText.trim() || createAnswerMutation.isPending}
-                    className="bg-blue-500 hover:bg-blue-600 disabled:bg-gray-300 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
-                  >
-                    {createAnswerMutation.isPending ? 'Posting...' : 'Post Answer'}
-                  </button>
+          {/* Playful Answer Form */}
+          <AnimatePresence>
+            {showAnswerForm && user && (
+              <motion.form 
+                onSubmit={handleSubmitAnswer} 
+                className="mb-6 p-6 bg-gradient-to-br from-green-50 to-blue-50 rounded-3xl border-2 border-green-200 shadow-lg"
+                initial={{ opacity: 0, scale: 0.9, y: -20 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.9, y: -20 }}
+                transition={{ type: "spring", stiffness: 300 }}
+              >
+                <div className="flex items-center space-x-2 mb-4">
+                  <span className="text-2xl">💡</span>
+                  <h5 className="font-black text-gray-900">Share your knowledge!</h5>
                 </div>
-              </div>
-            </form>
-          )}
+                
+                <textarea
+                  value={answerText}
+                  onChange={(e) => setAnswerText(e.target.value)}
+                  placeholder="Write an amazing answer that helps others learn! 🚀"
+                  className="w-full p-4 border-2 border-green-200 rounded-2xl resize-none focus:ring-4 focus:ring-green-200 focus:border-green-400 transition-all font-medium"
+                  rows={4}
+                  maxLength={2000}
+                />
+                
+                <div className="flex items-center justify-between mt-4">
+                  <div className="flex items-center space-x-2">
+                    <div className="w-full bg-gray-200 rounded-full h-2 max-w-32">
+                      <div 
+                        className="progress-bar h-2 rounded-full transition-all duration-300"
+                        style={{ width: `${(answerText.length / 2000) * 100}%` }}
+                      ></div>
+                    </div>
+                    <span className="text-xs font-bold text-gray-600">
+                      {answerText.length}/2000
+                    </span>
+                  </div>
+                  
+                  <div className="flex items-center space-x-2">
+                    <motion.button
+                      type="button"
+                      onClick={() => setShowAnswerForm(false)}
+                      className="px-4 py-2 text-gray-600 hover:text-gray-800 font-bold transition-colors"
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                    >
+                      Cancel
+                    </motion.button>
+                    <motion.button
+                      type="submit"
+                      disabled={!answerText.trim() || createAnswerMutation.isPending}
+                      className="btn-primary px-6 py-3 flex items-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                      whileHover={{ scale: !answerText.trim() ? 1 : 1.05 }}
+                      whileTap={{ scale: !answerText.trim() ? 1 : 0.95 }}
+                    >
+                      {createAnswerMutation.isPending ? (
+                        <>
+                          <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                          <span>Posting...</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>🚀</span>
+                          <span>Post Answer</span>
+                        </>
+                      )}
+                    </motion.button>
+                  </div>
+                </div>
+              </motion.form>
+            )}
+          </AnimatePresence>
 
           {/* Answers List */}
           {answersLoading ? (
@@ -200,9 +337,9 @@ export function QuestionCard({ question, showAnswers = true, onAnswerClick }: Qu
               No answers yet. Be the first to answer! 🚀
             </p>
           )}
-        </div>
+        </motion.div>
       )}
-    </div>
+    </motion.div>
   );
 }
 

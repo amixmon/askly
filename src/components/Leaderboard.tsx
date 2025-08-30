@@ -1,9 +1,11 @@
 /**
  * Leaderboard Component
- * Displays user rankings and statistics
+ * Gamified rankings inspired by Duolingo/Brilliant
  */
 
 import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Trophy, Crown, Star, TrendingUp, Users, Target } from 'lucide-react';
 import { useLeaderboard } from '@/hooks/useLeaderboard';
 import { useAuth } from '@/contexts/AuthContext';
 
@@ -44,56 +46,121 @@ export function Leaderboard({ defaultPeriod = 'all_time' }: LeaderboardProps) {
   }
 
   return (
-    <div className="bg-white rounded-lg shadow-md p-6">
+    <motion.div 
+      className="card bg-white p-8 relative overflow-hidden"
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3 }}
+    >
+      {/* Decorative elements */}
+      <div className="absolute top-0 right-0 w-40 h-40 bg-gradient-to-br from-yellow-400/20 to-orange-500/20 rounded-full -translate-y-20 translate-x-20"></div>
+      <div className="absolute bottom-0 left-0 w-32 h-32 bg-gradient-to-br from-purple-500/20 to-pink-500/20 rounded-full translate-y-16 -translate-x-16"></div>
+      
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-bold text-gray-900">🏆 Leaderboard</h2>
+      <div className="text-center mb-8 relative z-10">
+        <motion.div
+          className="inline-block text-6xl mb-4"
+          animate={{ 
+            rotate: [0, 5, -5, 0],
+            scale: [1, 1.1, 1]
+          }}
+          transition={{ 
+            duration: 3,
+            repeat: Infinity,
+            repeatType: "reverse"
+          }}
+        >
+          🏆
+        </motion.div>
+        <h2 className="text-3xl font-black gradient-text mb-2">Hall of Fame</h2>
+        <p className="text-gray-600 font-semibold">Compete, learn, and climb to the top! 🚀</p>
       </div>
 
       {/* Period Selector */}
-      <div className="flex space-x-2 mb-6">
+      <div className="flex space-x-2 mb-8 relative z-10">
         {[
-          { key: 'weekly', label: '📅 This Week' },
-          { key: 'monthly', label: '📆 This Month' },
-          { key: 'all_time', label: '⏳ All Time' },
+          { key: 'weekly', label: 'This Week', icon: '📅', color: 'from-blue-500 to-cyan-500' },
+          { key: 'monthly', label: 'This Month', icon: '📆', color: 'from-purple-500 to-pink-500' },
+          { key: 'all_time', label: 'All Time', icon: '⏳', color: 'from-yellow-500 to-orange-500' },
         ].map((periodOption) => (
-          <button
+          <motion.button
             key={periodOption.key}
             onClick={() => setPeriod(periodOption.key as any)}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+            className={`flex-1 px-4 py-3 rounded-2xl text-sm font-bold transition-all ${
               period === periodOption.key
-                ? 'bg-blue-500 text-white'
+                ? `bg-gradient-to-r ${periodOption.color} text-white shadow-lg`
                 : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
             }`}
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
           >
-            {periodOption.label}
-          </button>
+            <div className="flex items-center justify-center space-x-1">
+              <span>{periodOption.icon}</span>
+              <span>{periodOption.label}</span>
+            </div>
+          </motion.button>
         ))}
       </div>
 
       {/* Community Insights */}
       {data?.data?.insights && (
-        <div className="bg-gray-50 rounded-lg p-4 mb-6">
-          <h3 className="font-semibold text-gray-900 mb-2">📊 Community Stats</h3>
-          <div className="grid grid-cols-2 gap-4 text-sm">
-            <div>
-              <span className="text-gray-600">👥 Participants:</span>
-              <span className="font-semibold ml-1">{data.data.insights.total_participants}</span>
-            </div>
-            <div>
-              <span className="text-gray-600">⚡ Active:</span>
-              <span className="font-semibold ml-1">{data.data.insights.active_contributors}</span>
-            </div>
-            <div>
-              <span className="text-gray-600">🎯 Average:</span>
-              <span className="font-semibold ml-1">{data.data.insights.average_points} pts</span>
-            </div>
-            <div>
-              <span className="text-gray-600">🔥 Top Score:</span>
-              <span className="font-semibold ml-1">{data.data.insights.top_score} pts</span>
-            </div>
+        <motion.div 
+          className="bg-gradient-to-br from-indigo-50 to-purple-50 rounded-3xl p-6 mb-8 border-2 border-indigo-200 relative z-10"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+        >
+          <div className="flex items-center space-x-2 mb-4">
+            <TrendingUp className="w-6 h-6 text-indigo-600" />
+            <h3 className="font-black text-indigo-900 text-xl">Community Pulse</h3>
           </div>
-        </div>
+          
+          <div className="grid grid-cols-2 gap-4">
+            <motion.div 
+              className="bg-white rounded-2xl p-4 shadow-md border border-indigo-100"
+              whileHover={{ scale: 1.02 }}
+            >
+              <div className="flex items-center space-x-2 mb-2">
+                <Users className="w-5 h-5 text-blue-500" />
+                <span className="font-bold text-blue-900 text-sm">Learners</span>
+              </div>
+              <div className="text-2xl font-black text-blue-600">{data.data.insights.total_participants}</div>
+            </motion.div>
+            
+            <motion.div 
+              className="bg-white rounded-2xl p-4 shadow-md border border-indigo-100"
+              whileHover={{ scale: 1.02 }}
+            >
+              <div className="flex items-center space-x-2 mb-2">
+                <Star className="w-5 h-5 text-green-500" />
+                <span className="font-bold text-green-900 text-sm">Active</span>
+              </div>
+              <div className="text-2xl font-black text-green-600">{data.data.insights.active_contributors}</div>
+            </motion.div>
+            
+            <motion.div 
+              className="bg-white rounded-2xl p-4 shadow-md border border-indigo-100"
+              whileHover={{ scale: 1.02 }}
+            >
+              <div className="flex items-center space-x-2 mb-2">
+                <Target className="w-5 h-5 text-purple-500" />
+                <span className="font-bold text-purple-900 text-sm">Average</span>
+              </div>
+              <div className="text-2xl font-black text-purple-600">{data.data.insights.average_points}</div>
+            </motion.div>
+            
+            <motion.div 
+              className="bg-white rounded-2xl p-4 shadow-md border border-indigo-100"
+              whileHover={{ scale: 1.02 }}
+            >
+              <div className="flex items-center space-x-2 mb-2">
+                <Crown className="w-5 h-5 text-yellow-500" />
+                <span className="font-bold text-yellow-900 text-sm">Top Score</span>
+              </div>
+              <div className="text-2xl font-black text-yellow-600">{data.data.insights.top_score}</div>
+            </motion.div>
+          </div>
+        </motion.div>
       )}
 
       {/* User Position */}
@@ -186,11 +253,11 @@ export function Leaderboard({ defaultPeriod = 'all_time' }: LeaderboardProps) {
       )}
 
       {/* Period Display */}
-      <div className="mt-6 pt-4 border-t text-center">
-        <p className="text-sm text-gray-500">
+      <div className="mt-6 pt-4 border-t text-center relative z-10">
+        <p className="text-sm text-gray-500 font-semibold">
           Showing {getPeriodDisplayName(period)} rankings
         </p>
       </div>
-    </div>
+    </motion.div>
   );
 }

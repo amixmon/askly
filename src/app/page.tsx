@@ -97,29 +97,30 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-20">
-      {/* Header */}
-      <div className="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-10">
+    <div className="min-h-screen pb-20" style={{ background: 'linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%)' }}>
+      {/* Playful Header */}
+      <div className="bg-white shadow-lg border-b-4 border-green-400 sticky top-0 z-10">
         <div className="max-w-2xl mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
-              <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
-                <span className="text-white font-bold text-sm">A</span>
+              <div className="w-10 h-10 bg-gradient-to-br from-green-400 to-blue-500 rounded-2xl flex items-center justify-center shadow-lg transform rotate-3 hover:rotate-0 transition-transform duration-300">
+                <span className="text-white font-black text-lg">A</span>
               </div>
-              <h1 className="text-xl font-bold text-gray-900">Askly</h1>
+              <div>
+                <h1 className="text-2xl font-black gradient-text">Askly</h1>
+                <p className="text-xs text-gray-500 font-semibold">Learn • Share • Grow</p>
+              </div>
             </div>
             
-            {/* User Info */}
-            <div className="flex items-center space-x-2">
-              <div className="text-right">
-                <p className="text-sm font-medium text-gray-900">
-                  {user.isAnonymous ? 'Anonymous' : (user.display_name || user.username || 'User')}
-                </p>
-                <p className="text-xs text-gray-500">
-                  💎 {user.total_points || 0} points
-                </p>
+            {/* User Info with Points Display */}
+            <div className="flex items-center space-x-3">
+              <div className="bg-gradient-to-r from-yellow-400 to-orange-500 px-3 py-1 rounded-full shadow-md">
+                <div className="flex items-center space-x-1">
+                  <span className="text-white text-sm">💎</span>
+                  <span className="text-white font-bold text-sm">{user.total_points || 0}</span>
+                </div>
               </div>
-              <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white font-semibold text-sm">
+              <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center text-white font-bold shadow-lg border-2 border-white">
                 {(user.display_name || user.username || 'U').charAt(0).toUpperCase()}
               </div>
             </div>
@@ -127,12 +128,17 @@ export default function Home() {
         </div>
       </div>
 
-      {/* Main Content */}
-      <div className="max-w-2xl mx-auto px-4 py-6">
+      {/* Main Content with Playful Background */}
+      <div className="max-w-2xl mx-auto px-4 py-6 relative">
+        {/* Floating decorative elements */}
+        <div className="absolute top-4 right-4 text-4xl opacity-20 float">🚀</div>
+        <div className="absolute top-20 left-4 text-3xl opacity-20 float" style={{ animationDelay: '1s' }}>⭐</div>
+        <div className="absolute top-40 right-8 text-2xl opacity-20 float" style={{ animationDelay: '2s' }}>🎯</div>
+        
         {renderActiveTab()}
       </div>
 
-      {/* Bottom Navigation */}
+      {/* Enhanced Bottom Navigation */}
       <Navigation activeTab={activeTab} onTabChange={setActiveTab} />
     </div>
   );
